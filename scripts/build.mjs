@@ -1,0 +1,195 @@
+// Builds the site: legacy/ (the original pages, untouched) -> docs/ (what GitHub Pages serves).
+// Run: npm install && npm run build. All links are relative, so docs/index.html also opens straight from disk.
+import * as cheerio from 'cheerio';
+import fs from 'node:fs';
+import path from 'node:path';
+const ROOT = path.resolve(import.meta.dirname, '..');
+const L = path.join(ROOT, 'legacy'), OUT = path.join(ROOT, 'docs');
+fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
+
+const EMAIL = 'bruce.janz@ucf.edu';
+const WAYBACK = 'https://web.archive.org/web/2008/';
+const OLD = 'http://pegasus.cc.ucf.edu/~janzb/';
+
+// The old home page was one long list. Each of its headings is now a page.
+const GUIDE = [
+  ['introductions', /^General Introductory/, 'Introductions'], ['primary-texts', /^Boehme Primary/, 'Primary texts'],
+  ['text-archives', /^Text Archives/, 'Text archives'], ['secondary-sources', /^Boehme Secondary/, 'Secondary sources'],
+  ['images', /^Images Connected/, 'Images'], ['esoterica-images', /^Boehme Images on/, 'Images on the Esoterica site'],
+  ['related-thinkers', /^Related Thinkers/, 'Related thinkers and movements'], ['related-pages', /^Related Useful/, 'Related pages'], ['miscellaneous', /^Miscellaneous/, 'Miscellaneous'],
+];
+const GROUPS = [
+  { id: 'texts', title: 'Texts and translations', pages: { boehmemystmag: 'Mysterium Magnum, introduction and chapter 1, translated by Bruce Janz', sigrer1: 'The Signature of All Things, chapter 1' } },
+  { id: 'bib', title: 'Bibliography', pages: { boehmebib: 'By period and type', boehmebibsingle: 'Alphabetical' } },
+  { id: 'web', title: 'Guide to the web', pages: Object.fromEntries(GUIDE.map(([s, , l]) => [s, l])) },
+];
+const NOTES = { boehmemystmag: 'Bruce Janz’s translation from the German.',
+  boehmebib: 'Last revised 24 November 2009, and no longer updated. The same entries are also listed <a href="boehmebibsingle.html">alphabetically</a>.',
+  boehmebibsingle: 'Last revised in November 2009, and no longer updated. The version <a href="boehmebib.html">by period and type</a> has two entries missing here: Boehme’s <i>Die Urschriften</i> and Cyril O’Regan’s <i>Gnostic Apocalypse</i>.' };
+const TITLES = { boehmemystmag: 'Mysterium Magnum: introduction and chapter 1', sigrer1: 'The Signature of All Things (Signatura Rerum): chapter 1', boehmebib: 'Jacob Boehme bibliography', boehmebibsingle: 'Jacob Boehme bibliography, alphabetical' };
+
+const read = (f) => new TextDecoder('windows-1252').decode(fs.readFileSync(path.join(L, f)));
+const sq = (s) => s.replace(/[\s\u00a0]+/g, ' ').trim();
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const has = (s) => GROUPS.some((g) => g.pages[s]);
+
+function hrefFor(raw) {
+  const h = raw.replace(/\s+/g, '').trim();
+  if (/^mailto:/i.test(h)) return /janz/i.test(h) ? { href: 'mailto:' + EMAIL } : { drop: true };
+  const own = h.match(/^https?:\/\/(?:pegasus\.cc\.ucf\.edu|www\.augustana\.(?:ab\.)?ca)\/~janzb\/?(.*)$/i);
+  const local = own ? own[1] : /^[a-z]+:/i.test(h) ? null : h;
+  if (local === null) return /^(https?|ftp):/i.test(h) ? { href: raw.trim().replace(/\s+/g, ''), ext: true } : (console.warn('odd', raw), { drop: true });
+  if (/^wienrund/.test(local)) return { withheld: true }; // hosted on the old site, not included here
+  if (/^boehmepic/.test(local)) return { href: 'images.html#portrait' };
+  const s = local.replace(/\.$/, '').replace(/^.*\//, '').replace(/\.html?$/, '');
+  if (has(s)) return { href: s + '.html' };
+  if (/mysticism/.test(local)) return { href: WAYBACK + OLD + 'mysticism/' };
+  if (/^(boehme\/)?home\.html?$|^boehme\/?$/.test(local)) return { href: 'index.html' };
+  if (/^\.\.\/?(home\.html)?$/.test(local) || local === '') return { href: 'https://brucejanz.github.io/' };
+  console.warn('unresolved', raw); return { drop: true };
+}
+
+const report = [], index = [], pages = {};
+const slugify = (n) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\(.*$/, '').replace(/[^A-Za-z]+/g, '-').replace(/^-|-$/g, '');
+
+function convert(slug, $, title) {
+  $('head,select,script,style,input,title,meta,link').remove();
+  $('body').find('*').addBack().contents().each((_, n) => {
+    if (n.type === 'text' && n.data.includes('@')) n.data = n.data.replace(/janzb@[\w.]*\w/gi, EMAIL);
+  });
+  $('img').remove();
+  // Footer links back to pages that no longer exist
+  $('a').each((_, e) => { if (/^(B\. Janz Home Page|Boehme Resource Page|Boehme Page|Back to Boehme Page|Mysticism Page)$/.test(sq($(e).text())) || (/^mailto/i.test($(e).attr('href') || '') && !sq($(e).text()))) $(e).remove(); });
+  $('font,span,center,form').each((_, e) => { $(e).replaceWith($(e).contents()); });
+  $('table').get().reverse().forEach((e) => { const f = $('<div></div>'); $(e).find('td,th').each((_, c) => { f.append($('<div></div>').append($(c).contents())); }); $(e).replaceWith(f); });
+
+  // Headings
+  $('h1,h2,h3,h4,h5,h6').each((_, e) => { if (!sq($(e).text())) $(e).remove(); });
+  const lv = [...new Set($('h1,h2,h3,h4,h5,h6').get().map((e) => e.name))].sort();
+  $('h1,h2,h3,h4,h5,h6').each((_, e) => { e.name = 'h' + Math.min(4, 2 + lv.indexOf(e.name)); });
+  if (slug === 'primary-texts') $('h2,h3').each((_, e) => { e.name = 'h2'; });
+  // Subheadings that were only bold italic paragraphs
+  if (slug === 'primary-texts') $('p').each((_, e) => { const p = $(e); if (sq(p.text()) && p.next().is('ul')) { e.name = 'h2'; p.text(sq(p.text())); } });
+  const jump = [];
+  if (slug === 'related-thinkers') $('h2').each((_, e) => { const n = sq($(e).text()), id = slugify(n); $(e).attr('id', id); jump.push([id, n.replace(/\s*\(.*$/, '')]); });
+  if (slug === 'boehmebib') $('h2').each((_, e) => { const n = sq($(e).text()); const id = n.replace(/[^\w]+/g, '-').toLowerCase().replace(/-$/, ''); $(e).attr('id', id); jump.push([id, n]); });
+
+  let ext = 0;
+  $('a').each((_, e) => {
+    const a = $(e), raw = a.attr('href'), name = a.attr('name');
+    for (const k of Object.keys(e.attribs)) a.removeAttr(k);
+    if (!raw) { if (name) a.attr('id', name); else a.replaceWith(a.contents()); return; }
+    const r = hrefFor(raw);
+    if (r.withheld) { a.after(' <span class="withheld">(not included in this archive)</span>'); a.replaceWith(a.contents()); return; }
+    if (r.drop || !sq(a.text())) { a.replaceWith(a.contents()); return; }
+    a.attr('href', r.href);
+    if (r.ext) { ext++; a.after($('<a class="arch"></a>').attr({ href: WAYBACK + r.href, title: 'Look for an archived copy', 'aria-label': `Archived copy of ${sq(a.text())}` })); }
+  });
+  $('body *').each((_, e) => { for (const k of Object.keys(e.attribs || {})) if (!['href', 'id', 'class', 'title', 'aria-label'].includes(k)) $(e).removeAttr(k); });
+  $('strong strong,b b,b strong,strong b,i i,em em,i em,em i').each((_, e) => { $(e).replaceWith($(e).contents()); });
+  $('div').get().reverse().forEach((e) => { $(e).replaceWith($(e).contents()); });
+  for (let i = 0; i < 6; i++) $('p').each((_, e) => { if ($(e).children('p,div,ul,ol,h2,h3,h4,hr,blockquote').length) $(e).replaceWith($(e).contents()); });
+  for (let i = 0; i < 3; i++) $('p,b,strong,i,em,u,li,h2,h3,h4,sup').each((_, e) => { if (!sq($(e).text()) && !$(e).find('hr,a[id]').length) $(e).replaceWith(/\s/.test($(e).text()) ? ' ' : ''); });
+  let html = $('body').html().replace(/(<br>\s*){2,}/g, '<br>').replace(/(<hr>\s*)+/g, '<hr>').replace(/(<br>\s*)+(?=<\/?(ul|li|h\d|hr|p))/g, '').replace(/^(\s|<hr>|<br>|\[|\])+|(\s|<hr>|<br>)+$/g, '').replace(/(<p>(?:<(?:b|strong|i|em)>)?)\s*(?:<br>\s*)+/g, '$1');
+
+  if (slug === 'boehmebibsingle') {
+    const $2 = cheerio.load(html, null, false);
+    const lis = $2('ol > li,ul > li').toArray().filter((e) => !$2(e).parents('li').length);
+    const first = lis.map((e) => sq($2(e).text()).normalize('NFD').charAt(0).toUpperCase());
+    // A letter starts where most of the next few entries share it, so one misfiled entry can't throw it off.
+    for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+      const all = first.filter((x) => x === c).length; if (!all) continue;
+      const k = first.findIndex((x, n) => x === c && first.slice(n, n + Math.min(4, all)).filter((y) => y === c).length >= Math.min(3, all) && !/^n\.a/.test(sq($2(lis[n]).text())));
+      if (k > -1) { $2(lis[k]).attr('id', 'letter-' + c); jump.push(['letter-' + c, c]); }
+    }
+    html = $2.html().replace(/<h2>\s*(<\w+>)?Single-File Edition(<\/\w+>)?\s*<\/h2>/, '');
+  }
+  // Search entries (the alphabetical bibliography repeats the other one, so it is left out)
+  if (slug !== 'boehmebibsingle') { const $3 = cheerio.load(html, null, false); $3('.arch').remove();
+    $3('li,p,h2[id]').each((_, e) => { const c = $3(e).clone(); c.find('li,p').remove(); const t = sq(c.text()); if (t.length > 3) { if (slug === 'boehmebib' && e.name === 'li') $3(e).attr('id', 'e' + index.length); index.push([slug, t, $3(e).attr('id') || $3(e).prevAll('h2[id]').first().attr('id') || $3(e).parent().prevAll('h2[id]').first().attr('id') || '']); } });
+    if (slug === 'boehmebib') { const $4 = cheerio.load(html, null, false); let k = index.findIndex((r) => r[0] === slug); $4('li,p,h2[id]').each((_, e) => { const c = $4(e).clone(); c.find('li,p,.arch').remove(); if (sq(c.text()).length > 3) { if (e.name === 'li') $4(e).attr('id', 'e' + k); k++; } }); html = $4.html(); } }
+  report.push({ slug, words: sq(cheerio.load(html)('body').text()).split(' ').length, ext });
+  pages[slug] = { title, html, jump };
+}
+
+// Single pages
+for (const s of Object.keys(TITLES)) {
+  const $ = cheerio.load(read(s + '.htm'));
+  if (s === 'sigrer1') $('h1').remove();
+  if (s === 'boehmemystmag') $('h2').first().remove();
+  convert(s, $, TITLES[s]);
+}
+// The old home page, split at its headings
+const home = read('home.html');
+const parts = home.split(/(?=<H2)/i);
+const intro = cheerio.load(parts.shift());
+for (const part of parts) {
+  const $ = cheerio.load(part); const h = sq($('h2').first().text());
+  const g = GUIDE.find(([, re]) => re.test(h)); if (!g) throw new Error('no page for ' + h);
+  $('h2').first().remove();
+  if (g[0] === 'related-pages') $('body').contents().each((_, n) => { if (n.type === 'text' && /Page address/.test(n.data)) n.data = ''; });
+  convert(g[0], $, h);
+}
+
+// ---------- templates ----------
+const list = (g, cur) => Object.entries(g.pages).map(([s, l]) => `<li><a href="${s}.html"${s === cur ? ' aria-current="page"' : ''}>${esc(l)}</a></li>`).join('');
+const nav = (cur) => `<nav id="sections" class="sections" aria-label="All sections">${GROUPS.map((g) => `<section class="g-${g.id}"><h2>${g.title}</h2><ul>${list(g, cur)}</ul></section>`).join('')}</nav>`;
+const shell = (title, body, home) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title ? esc(title) + ' | ' : ''}Jacob Boehme Resources</title>
+<meta name="description" content="${title ? esc(title) + ': from the' : 'An'} archive of Jacob Boehme Resources: a bibliography, translations and a guide to the web, compiled by Bruce B. Janz.">
+<meta name="author" content="Bruce B. Janz">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body${home ? ' class="home"' : ''}>
+<a class="skip" href="#main">Skip to content</a>
+<header class="banner"><div class="wrap">
+${home ? '<div><h1><span class="fr">Jacob Boehme</span> Resources</h1>\n<p>Compiled by Bruce B. Janz</p></div>\n<img class="diagram" src="assets/frontispiece.svg" width="295" height="492" alt="Engraved diagram: a tall lozenge joins God, at the top, to Man, at the foot, with Christ at the centre between Faith, Grace, Heaven, Sense, Nature and Earth.">' : '<p class="site"><a href="index.html"><span class="fr">Jacob Boehme</span> Resources</a></p>\n<p class="tools"><a href="index.html#search">Search</a> <a href="#sections">All sections</a></p>'}
+</div></header>
+${body}
+<footer><div class="wrap">
+<p>Compiled by <a href="https://brucejanz.github.io/">Bruce B. Janz</a>, Department of Philosophy, University of Central Florida. Contact: <a href="mailto:${EMAIL}">${EMAIL}</a></p>
+<p>This archive keeps the original wording of the pages in a new layout. Researchers and students are welcome to use it; please credit the author. See also <a href="https://brucejanz.github.io/African-Philosophy/">African Philosophy Resources</a> and <a href="https://brucejanz.github.io/Place-and-Space/">Research on Place and Space</a>.</p>
+</div></footer>
+</body>
+</html>
+`;
+fs.copyFileSync(path.join(L, 'boehme.gif'), path.join(OUT, 'assets/portrait-1.gif'));
+fs.copyFileSync(path.join(L, 'boehme4.gif'), path.join(OUT, 'assets/portrait-2.gif'));
+pages.images.html = `<div class="figs" id="portrait"><img src="assets/portrait-1.gif" width="310" height="454" alt="Portrait of Jacob Boehme with long hair, a pointed beard and a white collar"><img src="assets/portrait-2.gif" width="185" height="260" alt="Woodcut-style portrait of an older Jacob Boehme, lettered with his name"></div>\n` + pages.images.html;
+// The bibliography's long introduction opens on request, so the entries and filter come first.
+const about = (html, tools) => {
+  const at = html.search(/<h2|<ul|<ol/);
+  const words = html.slice(0, at).replace(/^(?:<[^>]+>|\s)*Jacob Boehme Bibliography\s*(?:<\/\w+>\s*)*/, '').replace(/^(\s|<hr>|<h2[^>]*>Single-File Edition<\/h2>)+/, '').replace(/<\/?p>/g, '<br>').split(/(?:<br>|<hr>)\s*/).filter((t) => sq(t.replace(/<[^>]+>/g, ''))).map((t) => `<p>${t}</p>`).join('\n');
+  return `<details class="about"><summary>About this bibliography</summary>${words}</details>\n${tools}\n${html.slice(at)}`;
+};
+for (const [s, p] of Object.entries(pages)) {
+  const letters = s === 'boehmebibsingle';
+  const jump = p.jump.length > 5 ? `<nav class="jump${letters ? '' : ' long'}" aria-label="Jump to">${p.jump.map(([i, n]) => `<a href="#${i}">${esc(n)}</a>`).join(' ')}</nav>` : '';
+  const j = s === 'related-thinkers' ? `<details class="jumpbox"><summary>Jump to a name or movement</summary>${jump}</details>` : jump;
+  const bib = /^boehmebib/.test(s);
+  const filter = bib ? '<div class="filter"><label for="f">Show only entries with</label><input id="f" type="search" autocomplete="off" placeholder="A name, word or year"><p id="fc" aria-live="polite"></p></div>' : '';
+  fs.writeFileSync(path.join(OUT, `${s}.html`), shell(p.title, `<div class="wrap cols"><main id="main" class="content p-${s}${bib ? ' bib' : ''}"><h1>${esc(p.title)}</h1>
+${NOTES[s] ? `<p class="note">${NOTES[s]}</p>` : ''}${bib ? '' : j}
+${bib ? about(p.html, filter + j) : p.html}</main>${nav(s)}</div>${bib ? '<script src="assets/filter.js"></script>' : ''}`));
+}
+const paras = intro('p').toArray().map((e) => sq(intro(e).text()));
+const lead = paras.find((t) => /^This page collects/.test(t)) ?? sq(intro('body').text()).match(/This page collects.*?email address below\./)[0];
+const german = sq(intro('body').text()).match(/Falls Sie mehr.*?Deutsch\."/)[0];
+fs.writeFileSync(path.join(OUT, 'index.html'), shell('', `<main id="main" class="wrap">
+<div class="intro"><div class="words"><p>${esc(lead)}</p><p lang="de">${esc(german)}</p><p class="by">Bruce B. Janz. Last updated 24 October 2016.</p></div>
+<div class="note"><h2>This site is an archive</h2>
+<p>Bruce Janz began these pages at Augustana and moved them with him to the University of Central Florida. The bibliography was last revised in 2009 and the guide to the web in 2016. They are kept as a record and are no longer updated.</p>
+<p>Many outside links have since moved or disappeared. The <span class="arch demo" role="img" aria-label="archive"></span> beside each one looks for a copy saved by the Internet Archive around 2008.</p></div></div>
+<form id="search" class="search" role="search" onsubmit="return false"><label for="q">Search all the pages</label><input id="q" type="search" autocomplete="off" placeholder="A name, title or subject"><div id="results" aria-live="polite"></div></form>
+${nav('')}</main>
+<script src="assets/search-data.js"></script><script src="assets/search.js"></script>`, true));
+const labels = Object.fromEntries(GROUPS.flatMap((g) => Object.entries(g.pages)));
+labels.boehmebib = 'Bibliography';
+fs.writeFileSync(path.join(OUT, 'assets/search-data.js'), `window.SITE_INDEX=${JSON.stringify({ labels, entries: index })};`);
+for (const f of fs.readdirSync(path.join(ROOT, 'assets'))) fs.copyFileSync(path.join(ROOT, 'assets', f), path.join(OUT, 'assets', f));
+fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
+console.table(report);
