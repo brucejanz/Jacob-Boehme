@@ -315,7 +315,7 @@
   "copy": "https://web.archive.org/web/20060113010752/http://www.sd70.bc.ca:80/books/varre10.txt"
  },
  "http://kingsgarden.org": {
-  "now": "https://kg.vkk.nl/"
+  "copy": "https://web.archive.org/web/20080515145323/http://kingsgarden.org/"
  },
  "http://www.geocities.com/roggemansmarcel/": {
   "copy": "https://web.archive.org/web/20090621131630/http://www.geocities.com:80/roggemansmarcel/"
@@ -687,7 +687,7 @@
   "copy": "https://web.archive.org/web/20080523184529/http://www.xenos.org:80/essays/spen_a.htm"
  },
  "http://www.swedenborg.net/": {
-  "now": "https://www.swedenborgproject.org/"
+  "copy": "https://web.archive.org/web/20040329000617/http://www.swedenborg.net:80/"
  },
  "http://www.glencairnmuseum.org/jkwh.html": {
   "copy": "https://web.archive.org/web/20080530185527/http://www.glencairnmuseum.org:80/jkwh.html"
