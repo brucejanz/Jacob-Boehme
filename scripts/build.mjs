@@ -92,7 +92,7 @@ function convert(slug, $, title) {
       ext++; a.attr({ href: l.copy + at, class: 'saved', title: `Copy saved by the Internet Archive in ${l.copy.slice(28, 32)}. Original address: ${r.href}` });
       return;
     }
-    a.attr('href', l.now ? l.now + at : r.href);
+    a.attr('href', l.now ?? r.href);
     if (r.ext) { ext++; a.after($('<a class="arch"></a>').attr({ href: WAYBACK + r.href, title: 'Look for an archived copy', 'aria-label': `Archived copy of ${sq(a.text())}` })); }
   });
   $('body *').each((_, e) => { for (const k of Object.keys(e.attribs || {})) if (!['href', 'id', 'class', 'title', 'aria-label'].includes(k)) $(e).removeAttr(k); });

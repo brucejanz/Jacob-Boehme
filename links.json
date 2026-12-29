@@ -96,7 +96,7 @@
   "copy": "https://web.archive.org/web/20080509075800/http://www.prs.org/gallery-alch.htm"
  },
  "http://www.levity.com/alchemy/kaim.html": {
-  "copy": "https://web.archive.org/web/20080602093606/http://www.levity.com:80/alchemy/kaim.html"
+  "now": "https://www.alchemywebsite.com/kaim.html"
  },
  "http://www.prs.org/gallery-alch3a.htm": {
   "copy": "https://web.archive.org/web/20080509090614/http://www.prs.org/gallery-alch3a.htm"
@@ -105,7 +105,7 @@
   "copy": "https://web.archive.org/web/20080605152054/http://www.matthew548.com:80/BoeWorks.html"
  },
  "http://www.levity.com/alchemy/boehmist.html": {
-  "copy": "https://web.archive.org/web/20080511210729/http://www.levity.com/alchemy/boehmist.html"
+  "now": "https://www.alchemywebsite.com/boehmist.html"
  },
  "http://www.uwec.edu/philrel/faculty/beach/publications/boehme.html": {
   "copy": "https://web.archive.org/web/20080517124942/http://www.uwec.edu/philrel/faculty/beach/publications/boehme.html"
@@ -147,7 +147,7 @@
   "copy": "https://web.archive.org/web/20080127143130/http://free.art.pl:80/euroopera/boehme/index.htm"
  },
  "http://landow.stg.brown.edu/victorian/religion/boehme.html": {
-  "copy": "https://web.archive.org/web/20010617170450/http://landow.stg.brown.edu:80/victorian/religion/boehme.html"
+  "now": "https://victorianweb.org/religion/boehme.html"
  },
  "http://search.biography.com/print_record.pl?id=4222": {
   "copy": "https://web.archive.org/web/20031103110752/http://search.biography.com:80/print_record.pl?id=4222"
@@ -156,7 +156,7 @@
   "copy": "https://web.archive.org/web/20080509192320/http://www.sangha.net/messengers/boehme.htm"
  },
  "http://www.ccel.org/u/underhill/mysticism/mysticism1.0-BIBLIOGR.html": {
-  "copy": "https://web.archive.org/web/20080807160536/http://www.ccel.org/u/underhill/mysticism/mysticism1.0-BIBLIOGR.html"
+  "now": "https://ccel.org/ccel/underhill/mysticism.vi.html"
  },
  "http://www.lebensstufen.de/Widmung/widmung.htm": {
   "copy": "https://web.archive.org/web/20080522070910/http://www.lebensstufen.de:80/Widmung/widmung.htm"
@@ -195,7 +195,7 @@
   "copy": "https://web.archive.org/web/20080527232532/http://radicalacademy.com:80/adiphiloessay108.htm"
  },
  "http://www.levity.com/alchemy/bohm_key.html": {
-  "copy": "https://web.archive.org/web/20080523171443/http://www.levity.com:80/alchemy/bohm_key.html"
+  "now": "https://www.alchemywebsite.com/bohm_key.html"
  },
  "http://www.sca.org.br/livros/lacjb1.htm": {
   "copy": "https://web.archive.org/web/20020806195613/http://www.sca.org.br:80/livros/lacjb1.htm"
@@ -207,7 +207,7 @@
   "copy": "https://web.archive.org/web/20080224095906/http://kingsgarden.org:80/French/Organisations.f/OM.F/Boehme/6Mystiques.html"
  },
  "http://www.ccel.org/b/boehme/way/index.html": {
-  "copy": "https://web.archive.org/web/20081014021001/http://www.ccel.org/b/boehme/way/index.html"
+  "now": "https://ccel.org/ccel/boehme/waytochrist"
  },
  "http://www.sca.org.br/livros/CaminhoCristo.exe": {
   "copy": "https://web.archive.org/web/20060617163330/http://www.sca.org.br:80/livros/CaminhoCristo.exe"
@@ -282,13 +282,13 @@
   "now": "http://articles.ochristian.com/article4121.shtml"
  },
  "http://www.levity.com/alchemy/home.html": {
-  "copy": "https://web.archive.org/web/20080701082856/http://www.levity.com:80/alchemy/home.html"
+  "now": "https://www.alchemywebsite.com/index.html"
  },
  "http://www.levity.com/alchemy/frames.html": {
   "copy": "https://web.archive.org/web/20080705021634/http://levity.com/alchemy/frames.html"
  },
  "http://perso.club-internet.fr/nicol/ciret/english/indexen.htm": {
-  "copy": "https://web.archive.org/web/20041205123241/http://perso.club-internet.fr:80/nicol/ciret/english/indexen.htm"
+  "now": "https://ciret-transdisciplinarity.org/index_en.php"
  },
  "http://perso.club-internet.fr/nicol/ciret/english/visionen.htm": {
   "copy": "https://web.archive.org/web/20041204173027/http://perso.club-internet.fr:80/nicol/ciret/english/visionen.htm"
@@ -300,10 +300,10 @@
   "copy": "https://web.archive.org/web/20080520041830/http://history.hanover.edu:80/early/THEOLOGY.html"
  },
  "http://www.clas.ufl.edu/users/gthursby/mys/index.htm": {
-  "copy": "https://web.archive.org/web/20080612083933/http://www.clas.ufl.edu:80/users/gthursby/mys/index.htm"
+  "now": "https://www.religiousworlds.com/mystic/index.html"
  },
  "http://www.webcom.com/%7Egnosis/welcome.html": {
-  "copy": "https://web.archive.org/web/20080516052514/http://www.webcom.com/~gnosis/welcome.html"
+  "now": "http://www.gnosis.org/welcome.html"
  },
  "http://www.teleport.com/~aforrest/HFWeb/HFWesternMysteryTrad.html": {
   "copy": "https://web.archive.org/web/20010815033629/http://www.teleport.com:80/~aforrest/HFWeb/HFWesternMysteryTrad.html"
@@ -321,7 +321,10 @@
   "copy": "https://web.archive.org/web/20090621131630/http://www.geocities.com:80/roggemansmarcel/"
  },
  "http://www.stg.brown.edu/projects/hypertext/landow/victorian/religion/relov.html": {
-  "copy": "https://web.archive.org/web/20010205100700/http://www.stg.brown.edu:80/projects/hypertext/landow/victorian/religion/relov.html"
+  "now": "https://victorianweb.org/religion/index.html"
+ },
+ "http://www.elib.com/Steiner/": {
+  "now": "https://rsarchive.org/"
  },
  "http://www.sca.org.br/livros/livros.htm": {
   "copy": "https://web.archive.org/web/20080701102918/http://www.sca.org.br:80/livros/livros.htm"
@@ -330,10 +333,10 @@
   "copy": "https://web.archive.org/web/20000619001805/http://home.sol.no:80/~noetic/west.htm"
  },
  "http://www.ccel.org/u/underhill/mysticism/mysticism1.0-Contents.html": {
-  "copy": "https://web.archive.org/web/20090109031310/http://www.ccel.org/u/underhill/mysticism/mysticism1.0-Contents.html"
+  "now": "https://ccel.org/ccel/underhill/mysticism"
  },
  "http://www.clas.ufl.edu/users/gthursby/mys/whoswho.htm": {
-  "copy": "https://web.archive.org/web/20080622125117/http://www.clas.ufl.edu:80/users/gthursby/mys/whoswho.htm"
+  "now": "https://www.religiousworlds.com/mystic/whoswho.html"
  },
  "http://www.ritmanlibrary.nl/c/p/h/bel_05.html": {
   "gone": true
@@ -402,7 +405,7 @@
   "copy": "https://web.archive.org/web/20070408102729/http://www.esoteric.msu.edu:80/jpg/Bromley_Way-to-Rest.jpeg"
  },
  "http://www.religion-online.org/cgi-bin/relsearchd.dll?id=464&action=showitem": {
-  "copy": "https://web.archive.org/web/20031229011740/http://www.religion-online.org:80/cgi-bin/relsearchd.dll?id=464&action=showitem"
+  "now": "https://www.religion-online.org/book/martin-buber-the-life-of-dialogue/"
  },
  "http://www.buber.de/en/index.html": {
   "copy": "https://web.archive.org/web/20040805054152/http://www.buber.de:80/en/index.html"
@@ -432,7 +435,7 @@
   "copy": "https://web.archive.org/web/20080602103533/http://www.exlibris.org:80/nonconform/engdis/behmenists.html"
  },
  "http://www.levity.com/alchemy/freher.html": {
-  "copy": "https://web.archive.org/web/20080707061250/http://www.levity.com:80/alchemy/freher.html"
+  "now": "https://www.alchemywebsite.com/freher.html"
  },
  "http://www.ritmanlibrary.nl/c/p/res/art/art_05.html": {
   "copy": "https://web.archive.org/web/20080522105748/http://www.ritmanlibrary.nl:80/c/p/res/art/art_05.html"
@@ -462,7 +465,7 @@
   "copy": "https://web.archive.org/web/20010204222900/http://home.sol.no:80/~noetic/modg.htm"
  },
  "http://www.ccel.org/g/guyon/auto/htm/TOC.htm": {
-  "copy": "https://web.archive.org/web/20080725235250/http://www.ccel.org/g/guyon/auto/htm/TOC.htm"
+  "now": "https://ccel.org/ccel/guyon/auto"
  },
  "http://www.ccel.org/g/guyon/": {
   "now": "https://www.ccel.org/ccel/guyon"
@@ -489,19 +492,19 @@
   "now": "https://jungpage.org/"
  },
  "http://www.fundacion-jung.com.ar/ingles/default.htm": {
-  "copy": "https://web.archive.org/web/20080521115041/http://www.fundacion-jung.com.ar:80/ingles/default.htm"
+  "now": "https://www.fundacion-jung.com.ar/"
  },
  "http://www.ccel.org/l/law/regeneration/regen.htm": {
   "copy": "https://web.archive.org/web/20080518105646/http://www.ccel.org/l/law/regeneration/regen.htm"
  },
  "http://www.ccel.org/l/law/spirit_of_love/love.htm": {
-  "copy": "https://web.archive.org/web/20050526085116/http://www.ccel.org:80/l/law/spirit_of_love/love.htm"
+  "now": "https://ccel.org/ccel/law/love2"
  },
  "http://www.matthew548.com/LawLove.html": {
   "copy": "https://web.archive.org/web/20080705215133/http://www.matthew548.com/LawLove.html"
  },
  "http://www.ccel.org/l/law/spirit_of_prayer/prayer.html": {
-  "copy": "https://web.archive.org/web/20080518094620/http://www.ccel.org/l/law/spirit_of_prayer/prayer.html"
+  "now": "https://ccel.org/ccel/law/prayer"
  },
  "http://www.matthew548.com/LawPray.html": {
   "copy": "https://web.archive.org/web/20080705215637/http://www.matthew548.com/LawPray.html"
@@ -519,7 +522,7 @@
   "copy": "https://web.archive.org/web/20080623075512/http://www.matthew548.com:80/LawError.html"
  },
  "http://www.matthew548.com/Serious%20.html": {
-  "copy": "https://web.archive.org/web/20080623080038/http://www.matthew548.com:80/Serious%20.html"
+  "now": "https://ccel.org/ccel/law/serious_call"
  },
  "http://www.ccel.org/l/law/justification/just.htm": {
   "copy": "https://web.archive.org/web/20060109162430/http://www.ccel.org:80/l/law/justification/just.htm"
@@ -555,28 +558,28 @@
   "copy": "https://web.archive.org/web/20051130190116/http://home.t-online.de:80/home/03581413454/novalis.htm"
  },
  "http://gutenberg.spiegel.de/novalis/sais/sais.htm": {
-  "copy": "https://web.archive.org/web/20070526153115/http://gutenberg.spiegel.de:80/novalis/sais/sais.htm"
+  "now": "https://projekt-gutenberg.org/authors/novalis/books/die-lehrlinge-zu-sais/"
  },
  "http://gutenberg.spiegel.de/novalis/fabeln/0htmldir.htm": {
-  "copy": "https://web.archive.org/web/20070513205407/http://gutenberg.spiegel.de:80/novalis/fabeln/0htmldir.htm"
+  "now": "https://projekt-gutenberg.org/authors/novalis/books/novalis-fabeln/"
  },
  "http://gutenberg.spiegel.de/novalis/gedichte/0htmldir.htm": {
-  "copy": "https://web.archive.org/web/20070520164447/http://gutenberg.spiegel.de:80/novalis/gedichte/0htmldir.htm"
+  "now": "https://projekt-gutenberg.org/authors/novalis/books/gedichte/"
  },
  "http://gutenberg.spiegel.de/novalis/geistld/geistld.htm": {
-  "copy": "https://web.archive.org/web/20070513205635/http://gutenberg.spiegel.de:80/novalis/geistld/geistld.htm"
+  "now": "https://projekt-gutenberg.org/authors/novalis/books/novalis-geistliche-lieder/"
  },
  "http://gutenberg.spiegel.de/novalis/giasar/giasar.htm": {
-  "copy": "https://web.archive.org/web/20070513205554/http://gutenberg.spiegel.de:80/novalis/giasar/giasar.htm"
+  "now": "https://projekt-gutenberg.org/authors/novalis/books/giasar-und-azora/"
  },
  "http://gutenberg.spiegel.de/novalis/ofterdng/ofterdng.htm": {
-  "copy": "https://web.archive.org/web/20070512223242/http://gutenberg.spiegel.de:80/novalis/ofterdng/ofterdng.htm"
+  "now": "https://projekt-gutenberg.org/authors/novalis/books/heinrich-von-ofterdingen/"
  },
  "http://www.ev90481.dial.pipex.com/hymns_night.htm": {
   "copy": "https://web.archive.org/web/20070709155713/http://www.ev90481.dial.pipex.com:80/hymns_night.htm"
  },
  "http://gutenberg.spiegel.de/novalis/hymnen/hymnen.htm": {
-  "copy": "https://web.archive.org/web/20070602162228/http://gutenberg.spiegel.de:80/novalis/hymnen/hymnen.htm"
+  "now": "https://projekt-gutenberg.org/authors/novalis/books/hymnen-an-die-nacht/"
  },
  "http://home.t-online.de/home/03581413454/0002.htm": {
   "copy": "https://web.archive.org/web/20051110040625/http://home.t-online.de:80/home/03581413454/0002.htm"
@@ -585,7 +588,7 @@
   "copy": "https://web.archive.org/web/20070513205337/http://gutenberg.spiegel.de:80/novalis/fragment/0htmldir.htm"
  },
  "http://gutenberg.spiegel.de/autoren/novalis.htm": {
-  "copy": "https://web.archive.org/web/20070609130158/http://gutenberg.spiegel.de/autoren/novalis.htm"
+  "now": "https://projekt-gutenberg.org/authors/novalis/"
  },
  "http://www.wlb-stuttgart.de/archive/oetinga.html": {
   "copy": "https://web.archive.org/web/20080430052647/http://www.wlb-stuttgart.de:80/archive/oetinga.html"
@@ -615,16 +618,19 @@
   "copy": "https://web.archive.org/web/20010309115522/http://pubweb.ucdavis.edu:80/documents/ASPANG/Modern/Paracelsus/Introduction.html"
  },
  "http://www.levity.com/alchemy/paracel1.html": {
-  "copy": "https://web.archive.org/web/20080511203856/http://www.levity.com/alchemy/paracel1.html"
+  "now": "https://www.alchemywebsite.com/paracel1.html"
  },
  "http://www.levity.com/alchemy/para-can.html": {
-  "copy": "https://web.archive.org/web/20080522023411/http://www.levity.com:80/alchemy/para-can.html"
+  "now": "https://www.alchemywebsite.com/para-can.html"
+ },
+ "http://www.elib.com/Steiner/Books/GA007/Mystism/Agrippa.html": {
+  "now": "https://rsarchive.org/Books/GA007/"
  },
  "http://www.mhiz.unizh.ch/Paracelsus.html": {
   "copy": "https://web.archive.org/web/20080707202629/http://www.mhiz.unizh.ch:80/Paracelsus.html"
  },
  "http://www.levity.com/alchemy/philadel.html": {
-  "copy": "https://web.archive.org/web/20080226124401/http://www.levity.com:80/alchemy/philadel.html"
+  "now": "https://www.alchemywebsite.com/philadel.html"
  },
  "http://www.charm.net/~brooklyn/People/KennethRexroth.html": {
   "copy": "https://web.archive.org/web/20040716075515/http://www.charm.net:80/~brooklyn/People/KennethRexroth.html"
@@ -693,7 +699,7 @@
   "copy": "https://web.archive.org/web/20080530185527/http://www.glencairnmuseum.org:80/jkwh.html"
  },
  "http://www.uni-trier.de/uni/theo/tillich.html": {
-  "copy": "https://web.archive.org/web/20071009181336/http://www.uni-trier.de:80/uni/theo/tillich.html"
+  "now": "https://www.dptg.de/"
  },
  "http://www.erraticimpact.com/~20thcentury/html/tillich.htm": {
   "copy": "https://web.archive.org/web/20080515191532/http://www.erraticimpact.com/~20thcentury/html/tillich.htm"
@@ -759,7 +765,10 @@
   "copy": "https://web.archive.org/web/19980206123826/http://www.hmsc.orst.edu:80/~gmpitsos/papers/Boehme_on_Newton/bn.html"
  },
  "http://www.levity.com/alchemy/lampado.html": {
-  "copy": "https://web.archive.org/web/20080618074500/http://www.levity.com:80/alchemy/lampado.html"
+  "now": "https://www.alchemywebsite.com/lampado.html"
+ },
+ "http://www.elib.com/Steiner/Books/GA007/Mystism/Valentin.html": {
+  "now": "https://rsarchive.org/Books/GA007/"
  },
  "http://www.matthew548.com/": {
   "copy": "https://web.archive.org/web/20080624035854/http://www.matthew548.com:80/"
