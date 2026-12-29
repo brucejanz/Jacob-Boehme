@@ -4,6 +4,7 @@ An archive of the bibliography, translations and guide to the web on Jacob Boehm
 
 - `legacy/`: the original pages. Don't edit.
 - `scripts/build.mjs`: turns `legacy/` into the site. Page names, groups, notes and the contact address are set here.
+- `links.json`: what the December 2026 link check found for each outside link that had moved (`now`), survives only as an Internet Archive copy (`copy`) or has neither (`gone`).
 - `assets/`: styles, fonts, search, and a tracing of the *Mysterium Pansophicum* frontispiece used on the original page.
 - `docs/`: the finished site. Rebuilt each time, so don't edit it by hand.
 

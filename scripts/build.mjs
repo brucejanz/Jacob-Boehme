@@ -9,6 +9,8 @@ fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 
 const EMAIL = 'bruce.janz@ucf.edu';
 const WAYBACK = 'https://web.archive.org/web/2008/';
+// links.json: what the December 2026 link check found. now = new address, copy = saved Internet Archive copy, gone = neither. Links not listed are left alone.
+const LINKS = JSON.parse(fs.readFileSync(path.join(ROOT, 'links.json'), 'utf8'));
 const OLD = 'http://pegasus.cc.ucf.edu/~janzb/';
 
 // The old home page was one long list. Each of its headings is now a page.
@@ -49,6 +51,7 @@ function hrefFor(raw) {
   console.warn('unresolved', raw); return { drop: true };
 }
 
+const seen = new Set();
 const report = [], index = [], pages = {};
 const slugify = (n) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\(.*$/, '').replace(/[^A-Za-z]+/g, '-').replace(/^-|-$/g, '');
 
@@ -82,7 +85,14 @@ function convert(slug, $, title) {
     const r = hrefFor(raw);
     if (r.withheld) { a.after(' <span class="withheld">(not included in this archive)</span>'); a.replaceWith(a.contents()); return; }
     if (r.drop || !sq(a.text())) { a.replaceWith(a.contents()); return; }
-    a.attr('href', r.href);
+    const [page, spot] = r.href.split('#'), l = (r.ext && LINKS[page]) || {}, at = spot ? '#' + spot : '';
+    if (r.ext) seen.add(page);
+    if (l.gone) { ext++; a.after(' <span class="gone">(no longer available)</span>'); a.replaceWith(a.contents()); return; }
+    if (l.copy) {
+      ext++; a.attr({ href: l.copy + at, class: 'saved', title: `Copy saved by the Internet Archive in ${l.copy.slice(28, 32)}. Original address: ${r.href}` });
+      return;
+    }
+    a.attr('href', l.now ? l.now + at : r.href);
     if (r.ext) { ext++; a.after($('<a class="arch"></a>').attr({ href: WAYBACK + r.href, title: 'Look for an archived copy', 'aria-label': `Archived copy of ${sq(a.text())}` })); }
   });
   $('body *').each((_, e) => { for (const k of Object.keys(e.attribs || {})) if (!['href', 'id', 'class', 'title', 'aria-label'].includes(k)) $(e).removeAttr(k); });
@@ -105,9 +115,9 @@ function convert(slug, $, title) {
     html = $2.html().replace(/<h2>\s*(<\w+>)?Single-File Edition(<\/\w+>)?\s*<\/h2>/, '');
   }
   // Search entries (the alphabetical bibliography repeats the other one, so it is left out)
-  if (slug !== 'boehmebibsingle') { const $3 = cheerio.load(html, null, false); $3('.arch').remove();
+  if (slug !== 'boehmebibsingle') { const $3 = cheerio.load(html, null, false); $3('.arch,.gone').remove();
     $3('li,p,h2[id]').each((_, e) => { const c = $3(e).clone(); c.find('li,p').remove(); const t = sq(c.text()); if (t.length > 3) { if (slug === 'boehmebib' && e.name === 'li') $3(e).attr('id', 'e' + index.length); index.push([slug, t, $3(e).attr('id') || $3(e).prevAll('h2[id]').first().attr('id') || $3(e).parent().prevAll('h2[id]').first().attr('id') || '']); } });
-    if (slug === 'boehmebib') { const $4 = cheerio.load(html, null, false); let k = index.findIndex((r) => r[0] === slug); $4('li,p,h2[id]').each((_, e) => { const c = $4(e).clone(); c.find('li,p,.arch').remove(); if (sq(c.text()).length > 3) { if (e.name === 'li') $4(e).attr('id', 'e' + k); k++; } }); html = $4.html(); } }
+    if (slug === 'boehmebib') { const $4 = cheerio.load(html, null, false); let k = index.findIndex((r) => r[0] === slug); $4('li,p,h2[id]').each((_, e) => { const c = $4(e).clone(); c.find('li,p,.arch,.gone').remove(); if (sq(c.text()).length > 3) { if (e.name === 'li') $4(e).attr('id', 'e' + k); k++; } }); html = $4.html(); } }
   report.push({ slug, words: sq(cheerio.load(html)('body').text()).split(' ').length, ext });
   pages[slug] = { title, html, jump };
 }
@@ -183,7 +193,7 @@ fs.writeFileSync(path.join(OUT, 'index.html'), shell('', `<main id="main" class=
 <div class="intro"><div class="words"><p>${esc(lead)}</p><p lang="de">${esc(german)}</p><p class="by">Bruce B. Janz. Last updated 24 October 2016.</p></div>
 <div class="note"><h2>This site is an archive</h2>
 <p>Bruce Janz began these pages at Augustana and moved them with him to the University of Central Florida. The bibliography was last revised in 2009 and the guide to the web in 2016. They are kept as a record and are no longer updated.</p>
-<p>Many outside links have since moved or disappeared. The <span class="arch demo" role="img" aria-label="archive"></span> beside each one looks for a copy saved by the Internet Archive around 2008.</p></div></div>
+<p>The outside links were checked in December 2026. Where a page has gone, its title now opens a copy saved by the Internet Archive and is marked <span class="saved"></span>. Beside the other links, the <span class="arch demo" role="img" aria-label="archive"></span> looks for an archived copy.</p></div></div>
 <form id="search" class="search" role="search" onsubmit="return false"><label for="q">Search all the pages</label><input id="q" type="search" autocomplete="off" placeholder="A name, title or subject"><div id="results" aria-live="polite"></div></form>
 ${nav('')}</main>
 <script src="assets/search-data.js"></script><script src="assets/search.js"></script>`, true));
@@ -192,4 +202,5 @@ labels.boehmebib = 'Bibliography';
 fs.writeFileSync(path.join(OUT, 'assets/search-data.js'), `window.SITE_INDEX=${JSON.stringify({ labels, entries: index })};`);
 for (const f of fs.readdirSync(path.join(ROOT, 'assets'))) fs.copyFileSync(path.join(ROOT, 'assets', f), path.join(OUT, 'assets', f));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
+for (const u of Object.keys(LINKS)) if (!seen.has(u)) console.warn('links.json entry not used:', u);
 console.table(report);

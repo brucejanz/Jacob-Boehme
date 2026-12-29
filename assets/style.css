@@ -82,6 +82,8 @@ h1,h2,h3,h4{font-family:Alegreya,Georgia,serif;line-height:1.15;text-wrap:balanc
 --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 1h16v5H0zM1 7h14v8H1zm4 2v2h6V9z' fill-rule='evenodd'/%3E%3C/svg%3E")}
 .arch:hover,.arch:focus-visible{opacity:1;background:var(--deep)}
 .arch.demo{margin:0 .1em}
+.saved::after{content:"archived";display:inline-block;margin-left:.4em;font-size:.78em;font-style:normal;color:var(--soft)}span.saved::after{margin:0}
+.gone{color:var(--soft);font-style:italic}
 .withheld{color:var(--soft);font-style:italic}
 .jump{display:flex;flex-wrap:wrap;gap:.15rem .3rem;margin:1rem 0 1.6rem}
 .jump:not(.long) a{min-width:2.1rem;text-align:center;padding:.2rem .4rem;background:var(--pale);font-weight:500;text-decoration:none}
