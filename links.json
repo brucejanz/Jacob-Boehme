@@ -300,7 +300,7 @@
   "copy": "https://web.archive.org/web/20080520041830/http://history.hanover.edu:80/early/THEOLOGY.html"
  },
  "http://www.clas.ufl.edu/users/gthursby/mys/index.htm": {
-  "now": "https://www.religiousworlds.com/mystic/index.html"
+  "copy": "https://web.archive.org/web/20080612083933/http://www.clas.ufl.edu:80/users/gthursby/mys/index.htm"
  },
  "http://www.webcom.com/%7Egnosis/welcome.html": {
   "now": "http://www.gnosis.org/welcome.html"
@@ -336,7 +336,7 @@
   "now": "https://ccel.org/ccel/underhill/mysticism"
  },
  "http://www.clas.ufl.edu/users/gthursby/mys/whoswho.htm": {
-  "now": "https://www.religiousworlds.com/mystic/whoswho.html"
+  "now": "https://brucejanz.github.io/Western-Mysticism/whos-who.html"
  },
  "http://www.ritmanlibrary.nl/c/p/h/bel_05.html": {
   "gone": true
