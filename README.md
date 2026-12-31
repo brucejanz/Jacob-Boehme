@@ -12,6 +12,6 @@ An archive of the bibliography, translations and guide to the web on Jacob Boehm
 To rebuild: `npm install`, then `npm run build`.
 To publish: Settings > Pages > Deploy from a branch > `main`, folder `/docs`.
 
-The original wording is kept, apart from Bruce's email address and the bibliography entries in `additions.json`. The old home page was one long list, and each of its sections is now a page.
+The original wording is kept, apart from Bruce's email address, the bibliography's own address and the entries in `additions.json`. The old home page was one long list, and each of its sections is now a page.
 
 The old site also hosted an English translation of Martin Buber's 1901 essay on Boehme, which is not included.

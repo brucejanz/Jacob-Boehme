@@ -200,10 +200,17 @@ fs.copyFileSync(path.join(L, 'boehme.gif'), path.join(OUT, 'assets/portrait-1.gi
 fs.copyFileSync(path.join(L, 'boehme4.gif'), path.join(OUT, 'assets/portrait-2.gif'));
 pages.images.html = `<div class="figs" id="portrait"><img src="assets/portrait-1.gif" width="310" height="454" alt="Portrait of Jacob Boehme with long hair, a pointed beard and a white collar"><img src="assets/portrait-2.gif" width="185" height="260" alt="Woodcut-style portrait of an older Jacob Boehme, lettered with his name"></div>\n` + pages.images.html;
 // The bibliography's long introduction opens on request, so the entries and filter come first.
-const about = (html, tools) => {
+// The paragraph giving the bibliography's old UCF addresses is replaced with its current ones.
+const HERE = 'https://brucejanz.github.io/Jacob-Boehme/';
+const located = (s) => { const [self, other, what] = s === 'boehmebib' ? ['boehmebib', 'boehmebibsingle', 'the alphabetical version (all entries in one long list)'] : ['boehmebibsingle', 'boehmebib', 'the version broken down by period and type of publication (books, articles)'];
+  const a = (f) => `<a href="${f || 'index'}.html">${HERE}${f ? f + '.html' : ''}</a>`;
+  return `<p>This bibliography is located at ${a(self)}. If you wish to use ${what}, go to ${a(other)}. Both are part of a larger site called Jacob Boehme Resources, at ${a('')}.</p>`; };
+const about = (html, tools, s) => {
   const at = html.search(/<h2|<ul|<ol/);
   const words = html.slice(0, at).replace(/^(?:<[^>]+>|\s)*Jacob Boehme Bibliography\s*(?:<\/\w+>\s*)*/, '').replace(/^(\s|<hr>|<h2[^>]*>Single-File Edition<\/h2>)+/, '').replace(/<\/?p>/g, '<br>').split(/(?:<br>|<hr>)\s*/).filter((t) => sq(t.replace(/<[^>]+>/g, ''))).map((t) => `<p>${t}</p>`).join('\n');
-  return `<details class="about"><summary>About this bibliography</summary>${words}</details>\n${tools}\n${html.slice(at)}`;
+  const now = words.replace(/<p>This bibliography is located at[\s\S]*?<\/p>/, () => located(s));
+  if (now === words) throw new Error('address paragraph not found in ' + s);
+  return `<details class="about"><summary>About this bibliography</summary>${now}</details>\n${tools}\n${html.slice(at)}`;
 };
 for (const [s, p] of Object.entries(pages)) {
   const letters = s === 'boehmebibsingle';
@@ -213,7 +220,7 @@ for (const [s, p] of Object.entries(pages)) {
   const filter = bib ? '<div class="filter"><label for="f">Show only entries with</label><input id="f" type="search" autocomplete="off" placeholder="A name, word or year"><p id="fc" aria-live="polite"></p></div>' : '';
   fs.writeFileSync(path.join(OUT, `${s}.html`), shell(p.title, `<div class="wrap cols"><main id="main" class="content p-${s}${bib ? ' bib' : ''}"><h1>${esc(p.title)}</h1>
 ${NOTES[s] ? `<p class="note">${NOTES[s]}</p>` : ''}${bib ? '' : j}
-${bib ? about(p.html, filter + j) : p.html}</main>${nav(s)}</div>${bib ? '<script src="assets/filter.js"></script>' : ''}`));
+${bib ? about(p.html, filter + j, s) : p.html}</main>${nav(s)}</div>${bib ? '<script src="assets/filter.js"></script>' : ''}`));
 }
 const paras = intro('p').toArray().map((e) => sq(intro(e).text()));
 const lead = paras.find((t) => /^This page collects/.test(t)) ?? sq(intro('body').text()).match(/This page collects.*?email address below\./)[0];
