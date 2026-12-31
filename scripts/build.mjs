@@ -11,6 +11,8 @@ const EMAIL = 'bruce.janz@ucf.edu';
 const WAYBACK = 'https://web.archive.org/web/2008/';
 // links.json: what the December 2026 link check found. now = new address, copy = saved Internet Archive copy, gone = neither. Links not listed are left alone.
 const LINKS = JSON.parse(fs.readFileSync(path.join(ROOT, 'links.json'), 'utf8'));
+// additions.json: entries added to the bibliography since 2009. They are merged into both versions; legacy/ stays as it was.
+const ADD = JSON.parse(fs.readFileSync(path.join(ROOT, 'additions.json'), 'utf8'));
 const OLD = 'http://pegasus.cc.ucf.edu/~janzb/';
 
 // The old home page was one long list. Each of its headings is now a page.
@@ -26,8 +28,8 @@ const GROUPS = [
   { id: 'web', title: 'Guide to the web', pages: Object.fromEntries(GUIDE.map(([s, , l]) => [s, l])) },
 ];
 const NOTES = { boehmemystmag: 'Bruce Janz’s translation from the German.',
-  boehmebib: 'Last revised 24 November 2009, and no longer updated. The same entries are also listed <a href="boehmebibsingle.html">alphabetically</a>.',
-  boehmebibsingle: 'Last revised in November 2009, and no longer updated. The version <a href="boehmebib.html">by period and type</a> has two entries missing here: Boehme’s <i>Die Urschriften</i> and Cyril O’Regan’s <i>Gnostic Apocalypse</i>.' };
+  boehmebib: 'Compiled to 2009; additions made December 2026. The same entries are also listed <a href="boehmebibsingle.html">alphabetically</a>. The additions draw on the <a href="https://www.jacob-boehme.org/de/Forschung.html">research bibliography</a> of the Internationale Jacob-Böhme-Gesellschaft.',
+  boehmebibsingle: 'Compiled to 2009; additions made December 2026. The same entries are also listed <a href="boehmebib.html">by period and type</a>. The additions draw on the <a href="https://www.jacob-boehme.org/de/Forschung.html">research bibliography</a> of the Internationale Jacob-Böhme-Gesellschaft.' };
 const TITLES = { boehmemystmag: 'Mysterium Magnum: introduction and chapter 1', sigrer1: 'The Signature of All Things (Signatura Rerum): chapter 1', boehmebib: 'Jacob Boehme bibliography', boehmebibsingle: 'Jacob Boehme bibliography, alphabetical' };
 
 const read = (f) => new TextDecoder('windows-1252').decode(fs.readFileSync(path.join(L, f)));
@@ -50,6 +52,22 @@ function hrefFor(raw) {
   if (/^\.\.\/?(home\.html)?$/.test(local) || local === '') return { href: 'https://brucejanz.github.io/' };
   console.warn('unresolved', raw); return { drop: true };
 }
+
+// Puts new entries where they fit best among the old ones, which are not in strict alphabetical order.
+const sortKey = (t) => sq(t.replace(/<[^>]+>/g, '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/ß/g, 'ss').toLowerCase().replace(/&amp;/g, '&').replace(/[^a-z0-9 .,&]/g, '');
+// Surname, then given names, then title without its first article.
+const parts2 = (t) => { const k = sortKey(t), m = k.match(/^(.*?[a-z]{2,})\.\s*(.*)$/) || [0, k, '']; return [m[1].split(',')[0].trim(), m[1].split(',').slice(1).join(' ').replace(/[^a-z ]/g, '').replace(/\b(eds?|von|van)\b/g, '').replace(/\s+/g, ' ').trim(), m[2].replace(/[^a-z0-9 ]/g, '').replace(/^(the|a|an|die|der|das|le|la|il)\s+/, '')]; };
+const cmp = (a, b) => a[0].localeCompare(b[0], 'en') || a[1].localeCompare(b[1], 'en') || a[2].localeCompare(b[2], 'en');
+function merge($, lis, entries) {
+  const old = lis.map((e) => parts2($(e).html())), slots = new Map();
+  for (const x of entries.map((e) => [parts2(e), e]).sort((a, b) => cmp(a[0], b[0]))) {
+    let bad = old.filter((o) => cmp(o, x[0]) < 0).length, best = bad, at = 0;
+    old.forEach((o, i) => { bad += cmp(o, x[0]) > 0 ? 1 : cmp(o, x[0]) < 0 ? -1 : 0; if (bad <= best) { best = bad; at = i + 1; } });
+    slots.set(at, (slots.get(at) || '') + `<li>${x[1]}</li>`);
+  }
+  for (const [at, h] of slots) at ? $(lis[at - 1]).after(h) : $(lis[0]).before(h);
+}
+const top = ($, sel) => $(sel).toArray().filter((e) => !$(e).parents('li').length);
 
 const seen = new Set();
 const report = [], index = [], pages = {};
@@ -102,6 +120,17 @@ function convert(slug, $, title) {
   for (let i = 0; i < 3; i++) $('p,b,strong,i,em,u,li,h2,h3,h4,sup').each((_, e) => { if (!sq($(e).text()) && !$(e).find('hr,a[id]').length) $(e).replaceWith(/\s/.test($(e).text()) ? ' ' : ''); });
   let html = $('body').html().replace(/(<br>\s*){2,}/g, '<br>').replace(/(<hr>\s*)+/g, '<hr>').replace(/(<br>\s*)+(?=<\/?(ul|li|h\d|hr|p))/g, '').replace(/^(\s|<hr>|<br>|\[|\])+|(\s|<hr>|<br>)+$/g, '').replace(/(<p>(?:<(?:b|strong|i|em)>)?)\s*(?:<br>\s*)+/g, '$1');
 
+  if (/^boehmebib/.test(slug)) {
+    const $a = cheerio.load(html, null, false), eds = ADD.editions.map((e) => e.entry);
+    if (slug === 'boehmebibsingle') merge($a, top($a, 'li'), [...eds, ...ADD.books, ...ADD.articles, ...ADD['missing from the alphabetical version in 2009']].map((e) => e.replace(/<\/?i>/g, ''))); // titles are plain on this page, as in the original
+    else {
+      const under = (re) => { const h = $a('h2,h3').toArray().find((e) => re.test(sq($a(e).text()))); return $a(h).nextUntil('h2,h3').find('li').addBack('li').toArray().filter((e) => !$a(e).parents('li').length); };
+      const A = under(/^A\. Editions/);
+      for (const e of [...ADD.editions].reverse()) $a(e.after ? A.find((x) => $a(x).text().includes(e.after)) : A.at(-1)).after(`<li>${e.entry}</li>`);
+      merge($a, under(/^Books, Dissertations.*1901/), ADD.books); merge($a, under(/^Articles.*1901/), ADD.articles);
+    }
+    html = $a.html();
+  }
   if (slug === 'boehmebibsingle') {
     const $2 = cheerio.load(html, null, false);
     const lis = $2('ol > li,ul > li').toArray().filter((e) => !$2(e).parents('li').length);
@@ -192,7 +221,7 @@ const german = sq(intro('body').text()).match(/Falls Sie mehr.*?Deutsch\."/)[0];
 fs.writeFileSync(path.join(OUT, 'index.html'), shell('', `<main id="main" class="wrap">
 <div class="intro"><div class="words"><p>${esc(lead)}</p><p lang="de">${esc(german)}</p><p class="by">Bruce B. Janz. Last updated 24 October 2016.</p></div>
 <div class="note"><h2>This site is an archive</h2>
-<p>Bruce Janz began these pages at Augustana and moved them with him to the University of Central Florida. The bibliography was last revised in 2009 and the guide to the web in 2016. They are kept as a record and are no longer updated.</p>
+<p>Bruce Janz began these pages at Augustana and moved them with him to the University of Central Florida. The guide to the web was last revised in 2016 and is kept as a record. The bibliography was compiled to 2009, with additions made in December 2026.</p>
 <p>The outside links were checked in December 2026. Where a page has gone, its title now opens a copy saved by the Internet Archive and is marked <span class="saved"></span>. Beside the other links, the <span class="arch demo" role="img" aria-label="archive"></span> looks for an archived copy.</p></div></div>
 <form id="search" class="search" role="search" onsubmit="return false"><label for="q">Search all the pages</label><input id="q" type="search" autocomplete="off" placeholder="A name, title or subject"><div id="results" aria-live="polite"></div></form>
 ${nav('')}</main>
