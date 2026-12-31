@@ -210,7 +210,9 @@ const about = (html, tools, s) => {
   const words = html.slice(0, at).replace(/^(?:<[^>]+>|\s)*Jacob Boehme Bibliography\s*(?:<\/\w+>\s*)*/, '').replace(/^(\s|<hr>|<h2[^>]*>Single-File Edition<\/h2>)+/, '').replace(/<\/?p>/g, '<br>').split(/(?:<br>|<hr>)\s*/).filter((t) => sq(t.replace(/<[^>]+>/g, ''))).map((t) => `<p>${t}</p>`).join('\n');
   const now = words.replace(/<p>This bibliography is located at[\s\S]*?<\/p>/, () => located(s));
   if (now === words) throw new Error('address paragraph not found in ' + s);
-  return `<details class="about"><summary>About this bibliography</summary>${now}</details>\n${tools}\n${html.slice(at)}`;
+  const dated = now.replace(/(©|&copy;) Bruce B\. Janz, 2009\./, '© Bruce B. Janz, 2009, 2026.').replace(/Edition: (\d+ \w+ 2009)/, 'Edition: December 2026 (first compiled to $1)');
+  if (!dated.includes('2009, 2026.') || !dated.includes('Edition: December 2026')) throw new Error('edition or copyright line not found in ' + s);
+  return `<details class="about"><summary>About this bibliography</summary>${dated}</details>\n${tools}\n${html.slice(at)}`;
 };
 for (const [s, p] of Object.entries(pages)) {
   const letters = s === 'boehmebibsingle';
